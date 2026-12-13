@@ -395,6 +395,9 @@ body {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   transform-origin: bottom right;
+  /* size to the longest option, not to the narrow Filter button it is
+     anchored to, so names like MUSIC VIDEO & VFX stay on one line */
+  width: max-content;
 }
 /* Faint aurora drifting behind the filter options; display:none keeps it
    from running while the panel is closed */
@@ -463,6 +466,7 @@ body {
   padding: 8px 16px;
   cursor: pointer;
   text-align: right;
+  white-space: nowrap;
   transition: color 0.15s, background 0.15s;
 }
 .filterpanel button:hover {

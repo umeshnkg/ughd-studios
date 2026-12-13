@@ -1108,10 +1108,15 @@ function applyFilter(tag, btn, parentTag = null) {
   if (listMode) renderList();
 }
 
+// a filter can stand for several tags (`match` in filterTags), e.g.
+// ANIMATION & MOTION covers both 2D ANIMATION and MOTION
+const filterMatch = Object.fromEntries(filterTags.filter((f) => f.match).map((f) => [f.label, f.match]));
+
 function matchesFilter(p, tag, parentTag) {
   if (tag === 'ALL') return true;
   if (parentTag) return p.tags.includes(parentTag) && p.tags.some((t) => t.includes(tag));
-  return p.tags.some((t) => t.includes(tag));
+  const wanted = filterMatch[tag] || [tag];
+  return p.tags.some((t) => wanted.some((w) => t.includes(w)));
 }
 
 // ============================================================
@@ -1207,10 +1212,8 @@ function reassignGrid(tag, parentTag, animated) {
     let match;
     if (isAll) {
       match = true;
-    } else if (parentTag) {
-      match = a.p.tags.includes(parentTag) && a.p.tags.some((t) => t.includes(tag));
     } else {
-      match = a.p.tags.some((t) => t.includes(tag));
+      match = matchesFilter(a.p, tag, parentTag);
     }
     if (match) matchIdx.push(i);
     else restIdx.push(i);
