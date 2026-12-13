@@ -73,6 +73,12 @@
 
     <!-- ===== List view (toggled from the bottom-left switch) ===== -->
     <section class="worklist" id="workList" aria-label="All work" hidden>
+      <div class="worklist__active" id="workListActive" hidden>
+        <span class="worklist__active-label">Filtered by</span>
+        <button class="worklist__chip" id="workListChip" type="button" aria-label="Change filter"></button>
+        <span class="worklist__count" id="workListCount"></span>
+        <button class="worklist__clear" id="workListClear" type="button">Show all &times;</button>
+      </div>
       <div class="worklist__head" aria-hidden="true">
         <span></span><span>Artist</span><span>Title</span><span>Type</span><span>Year</span>
       </div>

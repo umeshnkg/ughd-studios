@@ -1104,6 +1104,10 @@ function applyFilter(tag, btn, parentTag = null) {
     btn.classList.add('is-active');
   }
 
+  const on = tag !== 'ALL';
+  filterBtn.classList.toggle('has-filter', on);
+  filterBtn.setAttribute('aria-label', on ? `Filter (showing ${parentTag ? parentTag + ' › ' : ''}${tag})` : 'Filter');
+
   reassignGrid(tag, parentTag, true);
   if (listMode) renderList();
 }
@@ -1139,7 +1143,7 @@ function renderList() {
   workListRows.innerHTML = shown
     .map(
       (p) => `<li>
-      <button class="worklist__row" type="button" data-slug="${esc(p.slug)}">
+      <div class="worklist__row" role="button" tabindex="0" data-slug="${esc(p.slug)}" aria-label="${esc(p.client)}, ${esc(p.title)}">
         <span class="worklist__thumb"><picture>
           <source srcset="/thumbs/opt/${esc(p.slug)}@sm.avif" type="image/avif" />
           <source srcset="/thumbs/opt/${esc(p.slug)}@sm.webp" type="image/webp" />
@@ -1147,20 +1151,89 @@ function renderList() {
         </picture></span>
         <span class="worklist__artist">${esc(p.client)}</span>
         <span class="worklist__title">${esc(p.title)}</span>
-        <span class="worklist__tags">${p.tags.map((t) => `<i>${esc(t)}</i>`).join('')}</span>
+        <span class="worklist__tags">${p.tags.map(tagChip).join('')}</span>
         <span class="worklist__year">${p.year}</span>
-      </button>
+      </div>
     </li>`
     )
     .join('');
+
+  // "Filtered by" bar at the top of the list
+  const on = activeFilter !== 'ALL';
+  workListActive.hidden = !on;
+  if (on) {
+    workListChip.textContent = activeParentTag ? `${activeParentTag} › ${activeFilter}` : activeFilter;
+    workListCount.textContent = `${shown.length} ${shown.length === 1 ? 'project' : 'projects'}`;
+  }
+}
+
+// Which filter a card tag maps to: LYRIC VIDEO genres are sub-filters,
+// MOTION / 2D ANIMATION fold into ANIMATION & MOTION. Tags with no
+// filter (SOCIAL, ILLUSTRATION) come back null and render as plain text.
+const lyricGroup = filterTags.find((f) => f.sub);
+function filterForTag(t) {
+  if (filterTags.some((f) => f.label === t && !f.match)) return { tag: t, parent: null };
+  if (lyricGroup && lyricGroup.sub.includes(t)) return { tag: t, parent: lyricGroup.label };
+  const merged = filterTags.find((f) => f.match && f.match.some((w) => t.includes(w)));
+  return merged ? { tag: merged.label, parent: null } : null;
+}
+function tagChip(t) {
+  const f = filterForTag(t);
+  if (!f) return `<i>${esc(t)}</i>`;
+  const active = f.tag === activeFilter && f.parent === activeParentTag;
+  return `<button type="button" class="worklist__tag${active ? ' is-active' : ''}" data-tag="${esc(f.tag)}"${
+    f.parent ? ` data-parent="${esc(f.parent)}"` : ''
+  } title="Show all ${esc(f.parent ? f.parent + ' › ' + f.tag : f.tag)}">${esc(t)}</button>`;
+}
+
+// Select a filter from code (list tags, "Show all"), keeping the filter
+// panel's button states in step with a real click.
+function selectFilter(tag, parent = null) {
+  const top = [...filterPanel.querySelectorAll(':scope > button, :scope > .filter-group > button')];
+  filterPanel.querySelectorAll('.filter-subpanel').forEach((p) => p.classList.remove('is-open'));
+  if (parent) {
+    const parentBtn = top.find((b) => b.textContent === parent);
+    const group = parentBtn?.closest('.filter-group');
+    const sb = group && [...group.querySelectorAll('.filter-sub')].find((b) => b.textContent === tag);
+    if (!sb) return;
+    filterPanel.querySelectorAll('button').forEach((b) => b.classList.remove('is-active', 'is-parent-active'));
+    parentBtn.classList.add('is-parent-active');
+    sb.classList.add('is-active');
+    group.querySelector('.filter-subpanel').classList.add('is-open');
+    applyFilter(tag, sb, parent);
+  } else {
+    const btn = top.find((b) => b.textContent === tag);
+    if (btn) applyFilter(tag, btn);
+  }
 }
 
 workListRows.addEventListener('click', (e) => {
+  const tagBtn = e.target.closest('.worklist__tag');
+  if (tagBtn) {
+    selectFilter(tagBtn.dataset.tag, tagBtn.dataset.parent || null);
+    workList.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   const row = e.target.closest('.worklist__row');
   if (!row) return;
   const p = projects.find((x) => x.slug === row.dataset.slug);
   if (p) openProject(p, null);
 });
+workListRows.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('worklist__row')) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+const workListActive = document.getElementById('workListActive');
+const workListChip = document.getElementById('workListChip');
+const workListCount = document.getElementById('workListCount');
+// the chip opens the filter menu so the choice can be changed from there
+workListChip.addEventListener('click', () => {
+  if (!filterPanel.classList.contains('is-open')) filterBtn.click();
+});
+document.getElementById('workListClear').addEventListener('click', () => selectFilter('ALL'));
 
 function setView(mode) {
   const toList = mode === 'list';
