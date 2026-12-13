@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { projects, describe, filterTags } from './data.js';
+import { projects, describe, filterTags, labels } from './data.js';
 import { initAudio, playTick, duckMusic, unduckMusic } from './audio.js';
 import { initLeadForm } from './leadform.js';
 import { initPages, isPageOpen } from './pages.js';
@@ -421,23 +421,37 @@ function paintCard(ctx, p, img, blur, haze) {
     ctx.fillRect(bx, by, boxW, boxH);
   }
 
-  // client name — top left
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '600 40px "Space Grotesk", sans-serif';
   ctx.textBaseline = 'top';
-  ctx.textAlign = 'left';
-  ctx.fillText(p.client, PAD, PAD - 4);
 
   // title — top right (mono, small caps)
   ctx.fillStyle = '#d9d9d9';
   ctx.font = '24px "Space Mono", monospace';
   ctx.textAlign = 'right';
   let title = p.title;
-  while (ctx.measureText(title).width > TEX_W * 0.46 && title.length > 8) {
+  while (ctx.measureText(title).width > TEX_W * 0.4 && title.length > 8) {
     title = title.slice(0, -2);
   }
   if (title !== p.title) title += '…';
+  const titleW = ctx.measureText(title).width;
   ctx.fillText(title, TEX_W - PAD, PAD + 6);
+
+  // artist — top left. Collabs ("A ft. B & C") can run long, so step the
+  // size down before truncating; it must never run into the title.
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'left';
+  const clientMax = TEX_W - PAD * 2 - titleW - 36;
+  let size = 40;
+  ctx.font = `600 ${size}px "Space Grotesk", sans-serif`;
+  while (ctx.measureText(p.client).width > clientMax && size > 28) {
+    size -= 2;
+    ctx.font = `600 ${size}px "Space Grotesk", sans-serif`;
+  }
+  let client = p.client;
+  while (ctx.measureText(client).width > clientMax && client.length > 6) {
+    client = client.slice(0, -2);
+  }
+  if (client !== p.client) client = client.trimEnd() + '…';
+  ctx.fillText(client, PAD, PAD - 4 + (40 - size) / 2);
 
   // tag pills — bottom left
   ctx.font = '22px "Space Mono", monospace';
@@ -445,8 +459,10 @@ function paintCard(ctx, p, img, blur, haze) {
   ctx.textBaseline = 'middle';
   let tx = PAD;
   const ty = TEX_H - PAD - 26;
+  const pillLimit = TEX_W - PAD - 110; // keep clear of the year
   for (const tag of p.tags) {
     const tw = ctx.measureText(tag).width;
+    if (tx + tw + 40 > pillLimit) break;
     roundedRect(ctx, tx, ty - 26, tw + 40, 52, 26);
     ctx.fillStyle = 'rgba(20,20,20,0.92)';
     ctx.fill();
@@ -789,7 +805,7 @@ canvas.addEventListener('pointerup', (e) => {
 window.addEventListener(
   'wheel',
   (e) => {
-    if (detailOpen || !introDone || isPageOpen()) return;
+    if (detailOpen || !introDone || isPageOpen() || listMode) return;
     const wpp = worldPerPixel();
     target.x -= e.deltaX * wpp;
     target.y += e.deltaY * wpp;
@@ -884,22 +900,57 @@ function handleTap(e) {
 const detailEl = document.getElementById('detail');
 const detailBack = document.getElementById('detailBack');
 
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
 function openDetail(card) {
+  openProject(card.project, card.mesh.position);
+}
+
+// `tile` is the grid tile to fly the camera into; null when opened from the
+// list view, where the gallery is hidden and the overlay just slides up.
+let detailFlew = false;
+function openProject(p, tile) {
   if (detailOpen) return;
   detailOpen = true;
   wake(1200); // camera flies in + lens flattens over ~0.9s
-  const p = card.project;
 
   document.getElementById('detailClient').textContent = p.client;
   document.getElementById('detailTitle').textContent = p.title;
   document.getElementById('detailYear').textContent = p.year;
   document.getElementById('detailTags').innerHTML = p.tags
-    .map((t) => `<span>${t}</span>`)
+    .map((t) => `<span>${esc(t)}</span>`)
     .join('');
   document.getElementById('detailDesc').textContent = describe(p);
+  document.getElementById('detailArtist').textContent = p.client;
+
+  // record label logo under the video, only for releases with a known label
+  const labelEl = document.getElementById('detailLabel');
+  const label = p.label && labels[p.label];
+  if (label) {
+    labelEl.src = label.logo;
+    labelEl.alt = label.name;
+    labelEl.title = label.name;
+    labelEl.hidden = false;
+  } else {
+    labelEl.hidden = true;
+    labelEl.removeAttribute('src');
+    labelEl.alt = '';
+  }
 
   const media = document.getElementById('detailMedia');
-  if (p.vimeo) {
+  if (p.youtube && p.ageRestricted) {
+    // YouTube refuses to play age-restricted videos in an embed, so show the
+    // artwork with a link out instead of a dead player
+    media.innerHTML = `<picture>
+      <source srcset="/thumbs/opt/${p.slug}.avif" type="image/avif" />
+      <source srcset="/thumbs/opt/${p.slug}.webp" type="image/webp" />
+      <img src="${p.img}" alt="${esc(p.title)}" />
+    </picture>
+    <a class="detail__watch" href="https://www.youtube.com/watch?v=${p.youtube}" target="_blank" rel="noopener">
+      Watch on YouTube<small>Age-restricted by YouTube, so it can't play here</small>
+    </a>`;
+  } else if (p.vimeo) {
     // title/byline/portrait off strips the player chrome so the embed sits
     // closer to the rest of the site; dnt=1 keeps Vimeo from setting
     // tracking cookies
@@ -920,21 +971,22 @@ function openDetail(card) {
   detailEl.style.visibility = 'visible';
 
   // a video is about to autoplay — get the music out of the way fast
-  if (p.vimeo || p.youtube) duckMusic();
+  if ((p.vimeo || p.youtube) && !p.ageRestricted) duckMusic();
 
   // fly the camera into the tile while the lens flattens out,
   // then slide the page in
-  const tile = card.mesh.position;
   const tl = gsap.timeline();
-  tl.to(view, { x: tile.x, y: tile.y, z: zoomZ(), duration: 0.85, ease: 'power3.inOut' }, 0)
-    .to(lens.k, { value: 0, duration: 0.85, ease: 'power3.inOut' }, 0)
-    .to(lens.blur, { value: 0, duration: 0.85, ease: 'power2.out' }, 0)
-    .to(detailEl, { y: 0, duration: 0.9, ease: 'power4.inOut' }, 0.18)
-    .from(
-      detailEl.querySelectorAll('.detail__bar, .detail__title, .detail__meta, .detail__media, .detail__desc'),
-      { y: 48, opacity: 0, duration: 0.7, stagger: 0.06, ease: 'power3.out' },
-      0.55
-    );
+  if (tile) {
+    tl.to(view, { x: tile.x, y: tile.y, z: zoomZ(), duration: 0.85, ease: 'power3.inOut' }, 0)
+      .to(lens.k, { value: 0, duration: 0.85, ease: 'power3.inOut' }, 0)
+      .to(lens.blur, { value: 0, duration: 0.85, ease: 'power2.out' }, 0);
+  }
+  tl.to(detailEl, { y: 0, duration: 0.9, ease: 'power4.inOut' }, tile ? 0.18 : 0).from(
+    detailEl.querySelectorAll('.detail__bar, .detail__title, .detail__meta, .detail__media, .detail__credit, .detail__desc'),
+    { y: 48, opacity: 0, duration: 0.7, stagger: 0.06, ease: 'power3.out' },
+    tile ? 0.55 : 0.37
+  );
+  detailFlew = !!tile;
 }
 
 function closeDetail() {
@@ -949,10 +1001,12 @@ function closeDetail() {
       document.getElementById('detailMedia').innerHTML = '';
     },
   });
-  tl.to(detailEl, { y: '100%', duration: 0.8, ease: 'power4.inOut' }, 0)
-    .to(view, { x: 0, y: 0, z: restZ(), duration: 0.9, ease: 'power3.inOut' }, 0.1)
-    .to(lens.k, { value: LENS_K, duration: 0.9, ease: 'power3.inOut' }, 0.1)
-    .to(lens.blur, { value: LENS_BLUR, duration: 0.9, ease: 'power2.in' }, 0.1);
+  tl.to(detailEl, { y: '100%', duration: 0.8, ease: 'power4.inOut' }, 0);
+  if (detailFlew) {
+    tl.to(view, { x: 0, y: 0, z: restZ(), duration: 0.9, ease: 'power3.inOut' }, 0.1)
+      .to(lens.k, { value: LENS_K, duration: 0.9, ease: 'power3.inOut' }, 0.1)
+      .to(lens.blur, { value: LENS_BLUR, duration: 0.9, ease: 'power2.in' }, 0.1);
+  }
 }
 
 detailBack.addEventListener('click', closeDetail);
@@ -1051,7 +1105,95 @@ function applyFilter(tag, btn, parentTag = null) {
   }
 
   reassignGrid(tag, parentTag, true);
+  if (listMode) renderList();
 }
+
+function matchesFilter(p, tag, parentTag) {
+  if (tag === 'ALL') return true;
+  if (parentTag) return p.tags.includes(parentTag) && p.tags.some((t) => t.includes(tag));
+  return p.tags.some((t) => t.includes(tag));
+}
+
+// ============================================================
+// List view — the same projects as a plain scrolling index. The
+// gallery's render loop pauses while it's up (see animate()).
+// ============================================================
+const workList = document.getElementById('workList');
+const workListRows = document.getElementById('workListRows');
+const viewBtns = document.querySelectorAll('.viewtoggle__btn');
+let listMode = false;
+
+// newest first reads best as an index; ties keep data order
+const listOrder = projects
+  .map((p, i) => ({ p, i }))
+  .sort((a, b) => b.p.year - a.p.year || a.i - b.i)
+  .map((x) => x.p);
+
+function renderList() {
+  const shown = listOrder.filter((p) => matchesFilter(p, activeFilter, activeParentTag));
+  workListRows.innerHTML = shown
+    .map(
+      (p) => `<li>
+      <button class="worklist__row" type="button" data-slug="${esc(p.slug)}">
+        <span class="worklist__thumb"><picture>
+          <source srcset="/thumbs/opt/${esc(p.slug)}@sm.avif" type="image/avif" />
+          <source srcset="/thumbs/opt/${esc(p.slug)}@sm.webp" type="image/webp" />
+          <img src="${esc(p.img)}" alt="" loading="lazy" decoding="async" />
+        </picture></span>
+        <span class="worklist__artist">${esc(p.client)}</span>
+        <span class="worklist__title">${esc(p.title)}</span>
+        <span class="worklist__tags">${p.tags.map((t) => `<i>${esc(t)}</i>`).join('')}</span>
+        <span class="worklist__year">${p.year}</span>
+      </button>
+    </li>`
+    )
+    .join('');
+}
+
+workListRows.addEventListener('click', (e) => {
+  const row = e.target.closest('.worklist__row');
+  if (!row) return;
+  const p = projects.find((x) => x.slug === row.dataset.slug);
+  if (p) openProject(p, null);
+});
+
+function setView(mode) {
+  const toList = mode === 'list';
+  if (toList === listMode) return;
+  listMode = toList;
+  viewBtns.forEach((b) => {
+    const on = b.dataset.view === mode;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  document.body.classList.toggle('is-list', toList);
+  if (toList) {
+    renderList();
+    setHover(null);
+    workList.hidden = false;
+    workList.scrollTop = 0;
+    gsap.fromTo(workList, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' });
+  } else {
+    gsap.to(workList, {
+      opacity: 0,
+      duration: 0.25,
+      ease: 'power2.in',
+      onComplete: () => {
+        workList.hidden = true;
+      },
+    });
+    wake(800); // the paused gallery needs a few frames to come back
+  }
+}
+
+viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+
+// the toggle is hidden on phones (styles.css @900px), so never strand a
+// visitor in list view after a resize or rotation
+const phoneMQ = window.matchMedia('(max-width: 900px)');
+phoneMQ.addEventListener?.('change', (e) => {
+  if (e.matches) setView('grid');
+});
 
 // Assign a project to every tile for the given filter: matched projects (one
 // each) take the tiles nearest the view centre, the rest refill greyed-out.
@@ -1223,6 +1365,8 @@ let vrActive = false;
 function animate() {
   if (vrActive) return;
   requestAnimationFrame(animate);
+  // list view covers the gallery completely, so skip all work until it closes
+  if (listMode) return;
 
   // remember pre-update positions so we can tell how much the grid actually
   // moved this frame (drives the render / idle-throttle decision below)

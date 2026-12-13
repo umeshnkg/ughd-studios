@@ -1047,3 +1047,190 @@ body.page-open #scene {
   font-family: var(--sans);
   font-weight: 600;
 }
+
+/* ===== Detail: label + artist credit under the video ===== */
+.detail__credit {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 18px;
+}
+.detail__label {
+  height: 44px;
+  width: auto;
+  max-width: 170px;
+  object-fit: contain;
+  opacity: 0.92;
+  flex-shrink: 0;
+}
+.detail__label[hidden] {
+  display: none;
+}
+.detail__label:not([hidden]) + .detail__artist {
+  padding-left: 22px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+.detail__artist {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+/* age-restricted YouTube videos can't embed: artwork + link out */
+.detail__watch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 28px;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font: 600 16px var(--sans);
+  text-decoration: none;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.detail__watch:hover {
+  transform: translate(-50%, -50%) scale(1.04);
+}
+.detail__watch small {
+  font: 400 11px var(--mono);
+  letter-spacing: 0.02em;
+  color: #555;
+}
+
+/* ===== List view ===== */
+.worklist {
+  position: fixed;
+  inset: 0;
+  z-index: 5; /* over the gallery + vignette, under the page card (8) and chrome (10) */
+  background: var(--bg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 130px 36px 150px;
+}
+.worklist[hidden] {
+  display: none;
+}
+.worklist__head,
+.worklist__row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 1.2fr) 56px;
+  gap: 24px;
+  align-items: center;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.worklist__head {
+  padding: 0 14px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  font: 11px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #777;
+}
+.worklist__head span:last-child,
+.worklist__year {
+  text-align: right;
+}
+.worklist__rows {
+  list-style: none;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.worklist__rows li {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.worklist__row {
+  width: 100%;
+  padding: 14px;
+  background: transparent;
+  border: 0;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+.worklist__row:hover,
+.worklist__row:focus-visible {
+  background: rgba(255, 255, 255, 0.05);
+  outline: none;
+}
+.worklist__thumb {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #111;
+}
+.worklist__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.worklist__row:hover .worklist__thumb img {
+  transform: scale(1.06);
+}
+.worklist__artist {
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.25;
+}
+.worklist__title {
+  font: 13px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: #d9d9d9;
+}
+.worklist__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.worklist__tags i {
+  font: normal 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #cfcfcf;
+  white-space: nowrap;
+}
+.worklist__year {
+  font: 13px var(--mono);
+  color: var(--fg-dim);
+}
+body.is-list .vignette {
+  display: none;
+}
+
+/* tablets: drop the tag column so names keep room */
+@media (max-width: 1100px) {
+  .worklist__head,
+  .worklist__row {
+    grid-template-columns: 96px minmax(0, 1.2fr) minmax(0, 1fr) 52px;
+  }
+  .worklist__head span:nth-child(4),
+  .worklist__tags {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .detail__label {
+    height: 30px;
+    max-width: 130px;
+  }
+  .detail__artist {
+    font-size: 17px;
+  }
+}

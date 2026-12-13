@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>UGHD Studios — Work</title>
+    <title>UGHD Studios | Lyric Videos, Music Videos &amp; Visuals for Artists</title>
     <meta
       name="description"
-      content="We turn songs into visuals — and visuals into audiences. UGHD Studios has worked with Sony, Warner and the world's biggest artists for over a decade."
+      content="UGHD Studios turns songs into visuals and visuals into audiences. Lyric videos, music videos and artwork for Sony, Warner and some of the world's biggest artists for over a decade."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- self-hosted fonts: preload the two used to paint the canvas labels
@@ -37,7 +37,7 @@
 
       <div class="masthead">
         <p class="masthead__copy">
-          TURNING SONGS INTO VISUALS EXPERIENCES SINCE 2016<br />
+          TURNING SONGS INTO VISUAL EXPERIENCES SINCE 2014<br />
           TRUSTED BY MAJOR-LABELS &amp; ARTISTS FOR 10+ YEARS
         </p>
         <div class="masthead__locales">
@@ -51,10 +51,10 @@
 
     <footer class="chrome chrome--bottom">
       <div class="viewtoggle">
-        <button class="viewtoggle__btn is-active" aria-label="Grid view" type="button">
+        <button class="viewtoggle__btn is-active" aria-label="Grid view" aria-pressed="true" data-view="grid" type="button">
           <svg viewBox="0 0 16 16" width="15" height="15"><path fill="currentColor" d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>
         </button>
-        <button class="viewtoggle__btn" aria-label="List view" type="button">
+        <button class="viewtoggle__btn" aria-label="List view" aria-pressed="false" data-view="list" type="button">
           <svg viewBox="0 0 16 16" width="15" height="15"><path fill="currentColor" d="M1 2h2v2H1zM5 2h10v2H5zM1 7h2v2H1zM5 7h10v2H5zM1 12h2v2H1zM5 12h10v2H5z"/></svg>
         </button>
       </div>
@@ -70,6 +70,14 @@
         <button class="btn btn--dark" id="filterBtn" type="button">Filter</button>
       </div>
     </footer>
+
+    <!-- ===== List view (toggled from the bottom-left switch) ===== -->
+    <section class="worklist" id="workList" aria-label="All work" hidden>
+      <div class="worklist__head" aria-hidden="true">
+        <span></span><span>Artist</span><span>Title</span><span>Type</span><span>Year</span>
+      </div>
+      <ul class="worklist__rows" id="workListRows"></ul>
+    </section>
 
     <!-- ===== Page card (About etc. slide up over the gallery) ===== -->
     <section class="pagecard" id="pageCard" aria-hidden="true">
@@ -91,6 +99,10 @@
           <span class="detail__year" id="detailYear"></span>
         </div>
         <div class="detail__media" id="detailMedia"></div>
+        <div class="detail__credit">
+          <img class="detail__label" id="detailLabel" alt="" hidden />
+          <p class="detail__artist" id="detailArtist"></p>
+        </div>
         <p class="detail__desc" id="detailDesc"></p>
       </div>
     </section>
