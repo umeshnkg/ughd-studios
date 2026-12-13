@@ -57,17 +57,49 @@ body.page {
 
 /* work strip */
 .strip {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
+  --strip-tile: clamp(150px, 16vw, 250px);
+  overflow: hidden;
   padding: 0 6px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.strip__track {
+  display: flex;
+  width: max-content;
+}
+/* .is-ready is added by about.js after it clones the tile set — animating
+   a single, un-duplicated set would leave a hole at the wrap point */
+.strip__track.is-ready {
+  animation: strip-marquee 60s linear infinite;
+}
+.strip:hover .strip__track {
+  animation-play-state: paused;
 }
 .strip img {
-  width: 100%;
+  width: var(--strip-tile);
   aspect-ratio: 4 / 3.4;
   object-fit: cover;
   display: block;
+  flex: none;
+  /* spacing lives on the tile (not flex gap) so both halves of the track
+     measure identically and the -50% wrap is pixel-exact */
+  margin-right: 6px;
   filter: saturate(0.95);
+}
+@keyframes strip-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip__track.is-ready {
+    animation: none;
+  }
+  .strip {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 
 /* text blocks */
@@ -174,8 +206,10 @@ body.page {
 /* logo grid */
 .logogrid {
   max-width: 1100px;
+  /* gutter via width, not padding — the border wraps the padding box,
+     so side padding would push the top/left rules off the cells */
+  width: calc(100% - 72px);
   margin: 90px auto 0;
-  padding: 0 36px;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -342,6 +376,24 @@ body.page {
 .about-footer__base p:last-child {
   text-align: right;
 }
+.about-footer__credits {
+  max-width: 1280px;
+  margin: 56px auto 0;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  line-height: 2;
+  color: #4d4d4d;
+}
+.about-footer__credits a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #333;
+  text-underline-offset: 2px;
+}
+.about-footer__credits a:hover {
+  color: #8a8a8a;
+}
 
 /* reveal animation primitives (driven by GSAP) */
 .reveal {
@@ -349,9 +401,6 @@ body.page {
 }
 
 @media (max-width: 900px) {
-  .strip {
-    grid-template-columns: repeat(3, 1fr);
-  }
   .zone {
     grid-template-columns: 1fr;
     gap: 18px;

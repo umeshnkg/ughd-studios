@@ -61,10 +61,16 @@ gsap.fromTo(
   { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.12, delay: 0.15 }
 );
 
-// slow drift on the work strip for a little life
-gsap.to('.strip img', {
-  y: -10,
-  duration: 2.4,
-  ease: 'sine.inOut',
-  stagger: { each: 0.18, yoyo: true, repeat: -1 },
-});
+// work strip marquee: clone the tile set once so the CSS -50% loop wraps
+// seamlessly, then arm the animation. Clones are hidden from screen readers
+// so the artist list only reads once.
+const stripTrack = document.querySelector('.strip__track');
+if (stripTrack) {
+  [...stripTrack.children].forEach((tile) => {
+    const clone = tile.cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    clone.alt = '';
+    stripTrack.appendChild(clone);
+  });
+  stripTrack.classList.add('is-ready');
+}

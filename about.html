@@ -66,14 +66,26 @@
         </h1>
       </section>
 
-      <!-- ===== Work strip ===== -->
-      <section class="strip reveal">
-        <img src="/thumbs/imagine-dragons-sharks.jpg" alt="Imagine Dragons — Sharks" />
-        <img src="/thumbs/camila-cabello-my-oh-my.jpg" alt="Camila Cabello — My Oh My" />
-        <img src="/thumbs/little-monstaz-omg.jpg" alt="Little Monstaz — OMG" />
-        <img src="/thumbs/jay-ray-heartless.jpg" alt="Jay Ray — Heartless" />
-        <img src="/thumbs/fisher-jlo-waiting-for-tonight.jpg" alt="FISHER & J.Lo — Waiting For Tonight" />
-        <img src="/thumbs/green-day-too-dumb-to-die.jpg" alt="Green Day — Too Dumb To Die" />
+      <!-- ===== Work strip — auto-scrolling marquee. about.js clones the
+           tile set once so the CSS loop can wrap seamlessly at -50%. ===== -->
+      <section class="strip reveal" aria-label="Selected work for global artists">
+        <!-- Artist photos: Wikimedia Commons, freely licensed — credits in
+             the footer (.about-footer__credits). Regenerate via sharp at
+             750×638 (4:3.4) if tiles are ever swapped. -->
+        <div class="strip__track">
+          <img src="/artists/imagine-dragons.jpg" alt="Imagine Dragons" />
+          <img src="/artists/black-eyed-peas.jpg" alt="Black Eyed Peas" />
+          <img src="/artists/camila-cabello.jpg" alt="Camila Cabello" />
+          <img src="/artists/fifty-cent.jpg" alt="50 Cent" />
+          <img src="/artists/jennifer-lopez.jpg" alt="Jennifer Lopez" />
+          <img src="/artists/green-day.jpg" alt="Green Day" />
+          <img src="/artists/zedd.jpg" alt="Zedd" />
+          <img src="/artists/train.jpg" alt="Train" />
+          <img src="/artists/manuel-turizo.jpg" alt="Manuel Turizo" />
+          <img src="/artists/jeremih.jpg" alt="Jeremih" />
+          <img src="/artists/krewella.jpg" alt="Krewella" />
+          <img src="/artists/james-hype.jpg" alt="James Hype" />
+        </div>
       </section>
 
       <!-- ===== Intro ===== -->
@@ -154,6 +166,8 @@
         </p>
       </section>
 
+      <!-- 21 names: fills the grid exactly at both breakpoints
+           (7 cols desktop = 3 rows, 3 cols mobile = 7 rows) -->
       <section class="logogrid reveal" aria-label="Clients and partners">
         <span>Sony Music</span>
         <span>Warner Records</span>
@@ -163,18 +177,19 @@
         <span>Spinnin' Records</span>
         <span>Global Records</span>
         <span>Four Music</span>
-        <span>JINX</span>
         <span>Imagine Dragons</span>
+        <span>Black Eyed Peas</span>
         <span>Camila Cabello</span>
+        <span>Jennifer Lopez</span>
         <span>50 Cent</span>
         <span>Green Day</span>
         <span>Zedd</span>
+        <span>FISHER</span>
+        <span>James Hype</span>
         <span>Flo Rida</span>
         <span>Train</span>
-        <span>Jennifer Lopez</span>
         <span>Lil Tjay</span>
         <span>Krewella</span>
-        <span>LyricVideo.tv</span>
       </section>
 
       <!-- ===== Studios ===== -->
@@ -265,6 +280,21 @@
             ©2026 UGHD STUDIOS, INC.
           </p>
         </div>
+        <p class="about-footer__credits reveal">
+          ARTIST PHOTOS VIA WIKIMEDIA COMMONS, CROPPED FOR LAYOUT —
+          <a href="https://commons.wikimedia.org/wiki/File:Imagine_Dragons_-_Uncasville_CT_-_November_2017_-_2.jpg">IMAGINE DRAGONS</a> BY DANAZAR (<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:Les_Black_Eyed_Peas_en_concert_au_VIP_Room_Paris_3_(cropped).jpg">BLACK EYED PEAS</a> BY NICOLAS GENIN (<a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:Camila_Cabello_Sundance_2024_Cropped_(cropped).jpg">CAMILA CABELLO</a> BY REVERENDPOPPINS (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:Curtis_%2250_Cent%22_Jackson_visits_Barksdale_AFB_(5)_(cropped).jpg">50 CENT</a> BY NIA JACOBS, USAF (PUBLIC DOMAIN) ·
+          <a href="https://commons.wikimedia.org/wiki/File:Jennifer_Lopez_at_the_2025_Sundance_Film_Festival_(cropped_3).jpg">JENNIFER LOPEZ</a> BY EVERWEST (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:GreenDay_Isle_of_Wight_Montage.jpg">GREEN DAY</a> BY RAPH_PH (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:Zedd_2014_Divergent_Premiere_(cropped).jpg">ZEDD</a> BY MINGLE MEDIA TV (<a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:INXS_TO_ROCK_THE_HUNTER!_-_Train.jpg">TRAIN</a> BY EVA RINALDI (<a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:Manuel_Turizo_(cropped).jpg">MANUEL TURIZO</a> BY EDSON ZALLES (<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:Jeremih_2015.jpg">JEREMIH</a> BY TOGLENN (<a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:Krewella_Indy500_20120527_1.JPG">KREWELLA</a> BY MITCHDONER (<a href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:James_Hype_at_FWD_Cleveland_2025.jpg">JAMES HYPE</a> BY INVADINGINVADER (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>)
+        </p>
       </footer>
     </main>
 
